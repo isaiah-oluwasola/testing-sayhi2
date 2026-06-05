@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SayHi - Connect & Chat</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    
+    <!-- Supabase SDK (for DATABASE only) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Cloudinary SDK -->
+    <script src="https://upload-widget.cloudinary.com/global/all.js"></script>
+    
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div id="welcome-screen" class="screen active">
+        <div class="welcome-container">
+            <div class="welcome-content">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <img src="SayHi_logo.png" alt="SayHi Logo" height="70px">
+                    </div>
+                    <h1 class="app-title">SayHi</h1>
+                    <p class="tagline">Say hello to new connections</p>
+                </div>
+                <div class="illustration">
+                    <div class="floating-elements">
+                        <span class="float-element">👋</span>
+                        <span class="float-element">💬</span>
+                        <span class="float-element">🌟</span>
+                        <span class="float-element">🤝</span>
+                    </div>
+                </div>
+                <div class="auth-buttons">
+                    <button id="signup-btn" class="auth-btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Get Started
+                    </button>
+                    <button id="login-btn" class="auth-btn btn-secondary">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign Up Screen -->
+    <div id="signup-screen" class="screen">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="back-home" id="back-to-welcome-signup">
+                        <i class="fas fa-arrow-left"></i>
+                    </div>
+                    <h2>Join SayHi</h2>
+                    <p>Create your account and start connecting</p>
+                </div>
+                <div class="profile-preview">
+                    <div class="profile-avatar" id="profile-avatar-preview">S</div>
+                    <div id="profile-name-preview">New User</div>
+                </div>
+                <form id="signup-form">
+                    <div class="input-group">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="signup-name" placeholder="Full Name" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-at input-icon"></i>
+                        <input type="text" id="signup-username" placeholder="Username" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="signup-email" placeholder="Email Address" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-phone input-icon"></i>
+                        <input type="tel" id="signup-phone" placeholder="Phone Number" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="signup-password" placeholder="Password" required>
+                    </div>
+                    <div class="password-strength">
+                        <div class="password-strength-bar" id="password-strength-bar"></div>
+                        <span class="strength-text" id="strength-text">Password strength</span>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="signup-confirm-password" placeholder="Confirm Password" required>
+                    </div>
+                    <button type="submit" class="btn-primary" id="signup-submit-btn">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+                <div class="auth-footer">
+                    <p>Already have an account? <span class="auth-switch" id="switch-to-login">Sign In</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="back-home" id="back-to-welcome-login">
+                        <i class="fas fa-arrow-left"></i>
+                    </div>
+                    <h2>Welcome Back!</h2>
+                    <p>Sign in to continue on SayHi</p>
+                </div>
+                <form id="login-form">
+                    <div class="input-group">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="login-email" placeholder="Email Address" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="login-password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="btn-primary" id="login-submit-btn">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </form>
+                <div class="auth-footer">
+                    <p>Don't have an account? <span class="auth-switch" id="switch-to-signup">Sign Up</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="main-app-screen" class="screen">
+        <div class="app-header">
+            <div class="header-left">
+                <img src="SayHi_logo.png" alt="SayHi" class="header-logo">
+                <span class="brand-text">SayHi</span>
+            </div>
+            <div class="header-right">
+                <button class="header-btn" id="more-options">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="app-views">
+            <!-- Chats List View -->
+            <div id="chats-view" class="app-view active">
+                <div class="chats-header">
+                    <h3>Messages</h3>
+                </div>
+                <div class="chats-list" id="chats-list">
+                    <div class="loading-state">
+                        <div class="loading-spinner"></div>
+                        <p>Loading your messages...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Friends View -->
+            <div id="add-friends-view" class="app-view">
+                <div class="discover-header">
+                    <h3>Discover People</h3>
+                    <p>Find and connect with friends</p>
+                </div>
+                <div class="add-friends-content">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="search-input" id="friend-search" placeholder="Search by email or phone...">
+                        </div>
+                    </div>
+                    <div class="search-options">
+                        <button class="search-option-btn active" data-type="email">
+                            <i class="fas fa-envelope"></i> Email
+                        </button>
+                        <button class="search-option-btn" data-type="phone">
+                            <i class="fas fa-phone"></i> Phone
+                        </button>
+                    </div>
+                    <div class="users-list" id="users-list">
+                        <div class="empty-state">
+                            <i class="fas fa-compass"></i>
+                            <h3>Find Friends</h3>
+                            <p>Search for friends using their email or phone number to start connecting</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Screen -->
+            <div id="chat-view" class="app-view">
+                <div class="chat-header-detailed">
+                    <div class="back-button" id="back-to-chats">
+                        <i class="fas fa-arrow-left"></i>
+                    </div>
+                    <div class="chat-user-details">
+                        <div class="chat-avatar">
+                            <span id="chat-avatar-text">U</span>
+                            <div class="online-indicator" id="chat-online-indicator" style="display: none;"></div>
+                        </div>
+                        <div class="chat-user-info">
+                            <div class="chat-with-name" id="chat-with-name">User</div>
+                            <div class="user-status" id="chat-status">offline</div>
+                        </div>
+                    </div>
+                    <div class="chat-actions">
+                        <button class="action-btn" title="Voice Call">
+                            <i class="fas fa-phone-alt"></i>
+                        </button>
+                        <button class="action-btn" title="Video Call">
+                            <i class="fas fa-video"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chat-messages">
+                    <div class="chat-start">
+                        <div class="chat-start-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <p>Start a conversation</p>
+                        <span>Say Hi! 👋</span>
+                    </div>
+                </div>
+                
+                <!-- Emoji Picker -->
+                <div class="emoji-picker" id="emoji-picker" style="display:none;">
+                    <div class="emoji-grid" id="emoji-grid"></div>
+                </div>
+                
+                <div class="chat-input-area">
+                    <div class="input-actions">
+                        <button class="attach-btn" id="attach-file-btn" title="Attach File">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                        <input type="file" id="file-input" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt" style="display:none;" multiple>
+                        <button class="emoji-btn" id="emoji-btn" title="Emoji">
+                            <i class="fas fa-smile"></i>
+                        </button>
+                    </div>
+                    <input type="text" class="chat-input" id="message-input" placeholder="Type your message...">
+                    <button class="send-btn" id="send-message">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-view" class="app-view">
+                <div class="settings-header">
+                    <h3>Settings</h3>
+                </div>
+                <div class="profile-card" id="current-user-card">
+                    <div class="profile-avatar-large" id="settings-avatar">U</div>
+                    <div class="profile-info">
+                        <div class="profile-name" id="settings-name">User Name</div>
+                        <div class="profile-email" id="settings-email">user@email.com</div>
+                    </div>
+                </div>
+                <div class="settings-list">
+                    <div class="setting-item" id="edit-profile">
+                        <div class="setting-icon">
+                            <i class="fas fa-user-edit"></i>
+                        </div>
+                        <div class="setting-content">
+                            <span class="setting-label">Edit Profile</span>
+                            <span class="setting-desc">Change your display name</span>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="setting-item" id="theme-setting">
+                        <div class="setting-icon">
+                            <i class="fas fa-palette"></i>
+                        </div>
+                        <div class="setting-content">
+                            <span class="setting-label">Theme</span>
+                            <span class="setting-desc">Choose your color scheme</span>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="setting-item" id="font-size-setting">
+                        <div class="setting-icon">
+                            <i class="fas fa-text-height"></i>
+                        </div>
+                        <div class="setting-content">
+                            <span class="setting-label">Font Size</span>
+                            <span class="setting-desc">Adjust text size (10px-24px)</span>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="setting-item danger" id="logout-btn">
+                        <div class="setting-icon">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </div>
+                        <div class="setting-content">
+                            <span class="setting-label">Logout</span>
+                            <span class="setting-desc">Sign out from your account</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="app-nav">
+            <div class="nav-item active" data-view="chats">
+                <i class="fas fa-comment-dots"></i>
+                <span>Chats</span>
+            </div>
+            <div class="nav-item" data-view="add-friends">
+                <i class="fas fa-user-plus"></i>
+                <span>Discover</span>
+            </div>
+            <div class="nav-item" data-view="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Container -->
+    <div id="modal-container"></div>
+
+    <script src="assets/js/script.js"></script>
+</body>
+</html>
